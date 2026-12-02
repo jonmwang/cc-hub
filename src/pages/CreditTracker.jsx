@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { useStore } from '../store/StoreContext'
 import { CARD_BY_ID } from '../data/cards'
 import { isLiveClaim } from '../lib/sync/merge'
-import { getPeriodInfo, urgencyFor } from '../lib/periods'
+import { faceValueFor, getPeriodInfo, urgencyFor } from '../lib/periods'
 import CardArt from '../components/CardArt'
 import { OwnerChip, Segmented, cardTitle, money } from '../components/ui'
 
@@ -30,7 +30,7 @@ export default function CreditTracker() {
         if (!info.active) continue
         if (isUsed(state, w.key, c.id, info)) continue
         open += 1
-        openFace += c.value
+        openFace += faceValueFor(c, now)
         if (urgencyFor(info) === 'critical') urgent += 1
       }
     }
@@ -209,7 +209,8 @@ function TrackerCard({ entry, person, state, actions, now, hideDone }) {
       )}
 
       {visible.map(({ credit, info, used }) => {
-        const worth = state.creditValues[entry.key]?.[credit.id] ?? credit.value
+        const face = faceValueFor(credit, now)
+        const worth = state.creditValues[entry.key]?.[credit.id] ?? face
         const urgency = urgencyFor(info)
         // A shut window can still be ticked off — you may well have used the
         // credit before this app existed — but only after confirming, so it
@@ -217,7 +218,7 @@ function TrackerCard({ entry, person, state, actions, now, hideDone }) {
         const closed = info.status === 'closed'
         const disabled = !info.active && !closed
         const confirming = confirmId === credit.id
-        const mark = () => actions.toggleCreditUsed(entry.key, credit.id, info.key, used, worth, credit.value)
+        const mark = () => actions.toggleCreditUsed(entry.key, credit.id, info.key, used, worth, face)
 
         return (
           <div
@@ -261,8 +262,8 @@ function TrackerCard({ entry, person, state, actions, now, hideDone }) {
                 statement, so it leads. Your own valuation sits underneath only
                 when the two differ. */}
             <div className="ci-amount">
-              {money(credit.value)}
-              {worth !== credit.value && <span className="ci-worth">{money(worth)} to you</span>}
+              {money(face)}
+              {worth !== face && <span className="ci-worth">{money(worth)} to you</span>}
             </div>
 
             <button

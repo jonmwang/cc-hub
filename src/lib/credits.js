@@ -1,6 +1,6 @@
 import { CARD_BY_ID } from '../data/cards'
 import { CREDIT_MERCHANT_BY_ID } from '../data/merchants'
-import { getPeriodInfo } from './periods'
+import { faceValueFor, getPeriodInfo } from './periods'
 import { isLiveClaim } from './sync/merge'
 import { cppFor, effectiveMultiplier, rankCardsForCategory, visibleWallet } from './ranking'
 
@@ -75,7 +75,7 @@ export function creditPlanFor(state, merchantId, opts = {}) {
       const info = getPeriodInfo(credit, entry.openDate, state.creditsUsed[entry.key]?.[credit.id]?.usedAt, now)
       if (!info.active) continue
       const used = isCreditUsed(state, entry.key, credit.id, info)
-      const value = state.creditValues[entry.key]?.[credit.id] ?? credit.value
+      const value = state.creditValues[entry.key]?.[credit.id] ?? faceValueFor(credit, now)
 
       // Which card actually goes on the transaction. Normally the card holding
       // the credit, because that is the only way it posts. A credit marked

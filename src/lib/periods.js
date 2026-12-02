@@ -234,6 +234,28 @@ export function currentQuarterLabel(now = new Date()) {
   return `Q${Math.floor(now.getMonth() / 3) + 1} ${now.getFullYear()}`
 }
 
+/**
+ * A credit's face value in the period that contains `now`.
+ *
+ * Almost every credit is flat, but a few change by month — the Platinum's Uber
+ * Cash is $15 for eleven months and $35 in December. Reading `credit.value`
+ * directly understates those, so everything that shows or ranks a face value
+ * goes through here.
+ */
+export function faceValueFor(credit, now = new Date()) {
+  const byMonth = credit.valueByMonth?.[now.getMonth() + 1]
+  return byMonth ?? credit.value
+}
+
+// What the credit is worth across a full year, which is not value × occurrences
+// once any month differs.
+export function annualFaceValue(credit) {
+  if (!credit.valueByMonth) return credit.value * occurrencesPerYear(credit.period)
+  let total = 0
+  for (let month = 1; month <= 12; month += 1) total += credit.valueByMonth[month] ?? credit.value
+  return total
+}
+
 // Annualised face value of a credit, for the fee calculator.
 export function occurrencesPerYear(period) {
   switch (period) {

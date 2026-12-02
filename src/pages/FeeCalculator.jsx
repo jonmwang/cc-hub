@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useStore } from '../store/StoreContext'
 import { CARD_BY_ID } from '../data/cards'
-import { occurrencesPerYear } from '../lib/periods'
+import { annualFaceValue, occurrencesPerYear } from '../lib/periods'
 import CardArt from '../components/CardArt'
 import { Checkbox, OwnerChip, Panel, cardTitle, money } from '../components/ui'
 
@@ -34,11 +34,13 @@ export default function FeeCalculator() {
     let face = 0
     let personal = 0
     for (const c of card.credits) {
-      const perYear = occurrencesPerYear(c.period)
-      face += c.value * perYear
+      face += annualFaceValue(c)
       if (excludedForCard[c.id]) continue
-      const v = state.creditValues[entry.key]?.[c.id] ?? c.value
-      personal += v * perYear
+      // Your own number is per occurrence, so it annualises by count. Without
+      // one, fall back to the real annual face — which is not value × count for
+      // a credit whose amount changes by month.
+      const v = state.creditValues[entry.key]?.[c.id]
+      personal += v === undefined ? annualFaceValue(c) : v * occurrencesPerYear(c.period)
     }
     return { face, personal, effective: card.annualFee - personal }
   }, [card, entry, state.creditValues, excludedForCard])
@@ -197,7 +199,7 @@ export default function FeeCalculator() {
                     </div>
                     <div className="credit-face">
                       {money(c.value)}
-                      {perYear !== 1 && <div style={{ fontSize: 11 }}>{money(c.value * perYear)}/yr</div>}
+                      {perYear !== 1 && <div style={{ fontSize: 11 }}>{money(annualFaceValue(c))}/yr</div>}
                     </div>
                     <div className="credit-input-wrap">
                       <span>$</span>

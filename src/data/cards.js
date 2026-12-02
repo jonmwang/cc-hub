@@ -214,7 +214,9 @@ export const CARDS = [
       { id: 'plat_resy', label: 'Resy dining credit', value: 100, period: 'quarterly' },
       { id: 'plat_lululemon', label: 'lululemon credit', value: 75, period: 'quarterly', note: 'US retail stores and lululemon.com. Outlets excluded.' },
       { id: 'plat_digital', label: 'Digital entertainment credit', value: 25, period: 'monthly', note: 'Select streaming and news subscriptions.' },
-      { id: 'plat_uber', label: 'Uber Cash', value: 15, period: 'monthly', merchant: 'uber', redeemableBy: 'issuer', note: 'Bumped by $20 in December. Deposited as Uber Cash — redeems against any Amex, so pay with whichever Amex earns most.' },
+      // December only is $35. `valueByMonth` overrides the face value for that
+      // month everywhere, rather than leaving it to a note nothing reads.
+      { id: 'plat_uber', label: 'Uber Cash', value: 15, period: 'monthly', valueByMonth: { 12: 35 }, merchant: 'uber', redeemableBy: 'issuer', note: '$35 in December, $15 every other month. Deposited as Uber Cash — redeems against any Amex, so pay with whichever Amex earns most.' },
       { id: 'plat_walmart', label: 'Walmart+ membership', value: 12.95, period: 'monthly', note: 'Offsets the monthly membership charge.' },
       { id: 'plat_airline', label: 'Airline incidental credit', value: 200, period: 'annual', note: 'Pick one airline per year. Bags and seats, not fares.' },
       { id: 'plat_equinox', label: 'Equinox credit', value: 300, period: 'annual', note: 'Club membership or Equinox+ digital.' },
